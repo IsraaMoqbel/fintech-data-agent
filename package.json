@@ -1,0 +1,41 @@
+{
+  "name": "fintech-data-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ask plain-language questions about financial data; an LLM agent explores the schema and answers with safe, read-only SQL.",
+  "author": "Israa Moqbel",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run tests/integration",
+    "db:generate-seed": "tsx scripts/generate-seed.ts",
+    "eval": "tsx evals/run.ts"
+  },
+  "dependencies": {
+    "next": "^16.1.0",
+    "pg": "^8.16.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "recharts": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.30.0",
+    "eslint-config-next": "^16.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
