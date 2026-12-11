@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    name: Type-check, lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  database:
+    name: Database role + seed integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: fintech
+          POSTGRES_USER: fintech_admin
+          POSTGRES_PASSWORD: ci-admin
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fintech_admin -d fintech"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGPASSWORD: ci-admin
+      POSTGRES_USER: fintech_admin
+      POSTGRES_DB: fintech
+      AGENT_DB_PASSWORD: ci-agent
+      TEST_DATABASE_URL: postgres://agent_reader:ci-agent@localhost:5432/fintech
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Load schema, seed and read-only role (same files as docker compose)
+        run: |
+          psql -v ON_ERROR_STOP=1 -U fintech_admin -d fintech -f db/init/01-schema.sql
+          psql -v ON_ERROR_STOP=1 -U fintech_admin -d fintech -f db/init/02-seed.sql
+          bash db/init/03-agent-role.sh
+      - run: npm run test:integration

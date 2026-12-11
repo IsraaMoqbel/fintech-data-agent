@@ -1,0 +1,46 @@
+# Local stack: Postgres (schema + seed + read-only role loaded on first start) and the app.
+#   cp .env.example .env   # add ANTHROPIC_API_KEY
+#   docker compose up --build
+# Reset the database (re-runs db/init): docker compose down -v
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fintech
+      POSTGRES_USER: fintech_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-admin}
+      AGENT_DB_USER: agent_reader
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-change-me-agent}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # TCP check: the temporary server used during init only listens on a socket,
+      # so this turns healthy only after schema, seed and role are in place.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fintech_admin -d fintech"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The app only ever connects as the read-only agent role.
+      DATABASE_URL: postgres://agent_reader:${AGENT_DB_PASSWORD:-change-me-agent}@db:5432/fintech
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-8192}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-10}
+      SQL_STATEMENT_TIMEOUT_MS: ${SQL_STATEMENT_TIMEOUT_MS:-5000}
+      SQL_MAX_ROWS: ${SQL_MAX_ROWS:-200}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
