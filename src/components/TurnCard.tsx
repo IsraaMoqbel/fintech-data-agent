@@ -1,8 +1,39 @@
 "use client";
 
+import { parseAnswer, type AnswerBlock } from "@/lib/answer-blocks";
 import type { StepView, Turn } from "@/lib/turn-state";
 import { ResultChart } from "./ResultChart";
 import { ResultTable } from "./ResultTable";
+
+function AnswerTable({ block }: { block: Extract<AnswerBlock, { kind: "table" }> }) {
+  const numClass = (col: number) => (block.numeric[col] ? "num" : undefined);
+  return (
+    <div className="answer-table">
+      <table>
+        <thead>
+          <tr>
+            {block.header.map((h, c) => (
+              <th key={c} className={numClass(c)} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row, r) => (
+            <tr key={r}>
+              {row.map((cell, c) => (
+                <td key={c} className={numClass(c)}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function StepIcon({ state }: { state: StepView["state"] }) {
   if (state === "running") return <span className="step-icon spinner" aria-label="in progress" />;
@@ -47,9 +78,9 @@ export function TurnCard({ turn }: { turn: Turn }) {
 
       {turn.answer && (
         <div className="answer">
-          {turn.answer.split(/\n{2,}/).map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
+          {parseAnswer(turn.answer).map((block, i) =>
+            block.kind === "paragraph" ? <p key={i}>{block.text}</p> : <AnswerTable key={i} block={block} />,
+          )}
         </div>
       )}
 
