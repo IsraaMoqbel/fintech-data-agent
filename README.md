@@ -123,6 +123,7 @@ npm run dev                   # http://localhost:3000
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | (none) | Required to ask questions and run evals |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Any current Claude model id |
+| `ANTHROPIC_EFFORT` | (model default) | Optional `low`/`medium`/`high`/`xhigh`/`max`; lower is faster per step |
 | `LLM_PROVIDER` | `anthropic` | Provider behind the `LLMProvider` interface |
 | `LLM_MAX_TOKENS` | `8192` | Max tokens per model call |
 | `AGENT_MAX_STEPS` | `10` | Max model calls per question before a forced answer |

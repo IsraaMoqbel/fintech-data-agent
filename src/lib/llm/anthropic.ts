@@ -18,6 +18,8 @@ export interface AnthropicOptions {
   model: string;
   maxTokens: number;
   baseUrl?: string;
+  /** Sent as output_config.effort when set; otherwise the model default applies. */
+  effort?: string;
   /** Injectable for tests. */
   fetchImpl?: typeof fetch;
   maxRetries?: number;
@@ -104,6 +106,7 @@ export class AnthropicProvider implements LLMProvider {
   private readonly apiKey: string;
   private readonly maxTokens: number;
   private readonly baseUrl: string;
+  private readonly effort: string | undefined;
   private readonly fetchImpl: typeof fetch;
   private readonly maxRetries: number;
   private readonly timeoutMs: number;
@@ -115,6 +118,7 @@ export class AnthropicProvider implements LLMProvider {
     this.model = options.model;
     this.maxTokens = options.maxTokens;
     this.baseUrl = (options.baseUrl ?? "https://api.anthropic.com").replace(/\/+$/, "");
+    this.effort = options.effort;
     this.fetchImpl = options.fetchImpl ?? ((...args) => fetch(...args));
     this.maxRetries = options.maxRetries ?? 2;
     this.timeoutMs = options.timeoutMs ?? 90_000;
@@ -129,6 +133,7 @@ export class AnthropicProvider implements LLMProvider {
       system: [{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }],
       messages: toAnthropicMessages(request.messages),
     };
+    if (this.effort) body.output_config = { effort: this.effort };
     if (request.tools.length > 0) {
       body.tools = request.tools.map((t) => ({
         name: t.name,

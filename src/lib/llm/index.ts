@@ -18,6 +18,7 @@ export function createProvider(config: AppConfig): LLMProvider {
         model: config.llm.anthropicModel,
         maxTokens: config.llm.maxTokens,
         baseUrl: config.llm.anthropicBaseUrl,
+        effort: config.llm.anthropicEffort,
       });
     default:
       throw new LLMError(`Unsupported LLM_PROVIDER "${config.llm.provider}". Supported: anthropic.`);
