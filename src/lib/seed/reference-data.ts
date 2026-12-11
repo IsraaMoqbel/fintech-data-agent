@@ -46,8 +46,8 @@ export const CATEGORIES: readonly CategoryProfile[] = [
   {
     name: "Airlines",
     mcc: "4511",
-    medianUsd: 380,
-    sigma: 0.6,
+    medianUsd: 420,
+    sigma: 0.75,
     feeRate: 0.015,
     refundRate: 0.05,
     weights: { retail: 3, premium: 8, business: 14 },
@@ -56,8 +56,8 @@ export const CATEGORIES: readonly CategoryProfile[] = [
   {
     name: "Hotels & Lodging",
     mcc: "7011",
-    medianUsd: 240,
-    sigma: 0.6,
+    medianUsd: 260,
+    sigma: 0.7,
     feeRate: 0.02,
     refundRate: 0.04,
     weights: { retail: 3, premium: 8, business: 12 },
@@ -76,8 +76,8 @@ export const CATEGORIES: readonly CategoryProfile[] = [
   {
     name: "Electronics",
     mcc: "5732",
-    medianUsd: 290,
-    sigma: 0.8,
+    medianUsd: 320,
+    sigma: 0.9,
     feeRate: 0.016,
     refundRate: 0.06,
     weights: { retail: 4, premium: 7, business: 10 },

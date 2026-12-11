@@ -292,7 +292,7 @@ export function generateSeedData(options: GenerateOptions): SeedData {
       const merchant = rng.weighted(categoryMerchants, [5, 3, 2, 1.5, 1]);
 
       let usd = category.medianUsd * Math.exp(rng.normal(0, category.sigma));
-      if (segment === "business") usd *= 1.5;
+      if (segment === "business") usd *= 1.8;
       usd = Math.max(usd, 1);
 
       const currency = account.row.currency;
@@ -300,7 +300,8 @@ export function generateSeedData(options: GenerateOptions): SeedData {
       if (rate === undefined) throw new Error(`Missing FX rate for ${formatDate(ms)} ${currency}`);
       const amount = Math.max(Math.round((usd / rate) * 100) / 100, 0.5);
 
-      const failProbability = 0.035 + (usd > 1000 ? 0.12 : usd > 500 ? 0.05 : 0);
+      // Big tickets fail more often (limits, fraud screening).
+      const failProbability = 0.035 + (usd > 1000 ? 0.25 : usd > 500 ? 0.08 : 0);
       let status: TransactionStatus = "completed";
       let failureReason: string | null = null;
       if (rng.chance(failProbability)) {
