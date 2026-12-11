@@ -264,6 +264,10 @@ textarea {
   margin-bottom: 0;
 }
 
+.answer strong {
+  font-weight: 600;
+}
+
 .answer-table {
   margin: 0 0 8px;
   overflow-x: auto;

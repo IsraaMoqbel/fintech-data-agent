@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAnswer } from "../src/lib/answer-blocks";
+import { parseAnswer, parseInline } from "../src/lib/answer-blocks";
 
 describe("parseAnswer", () => {
   it("splits plain text into paragraphs on blank lines", () => {
@@ -69,5 +69,36 @@ describe("parseAnswer", () => {
 
   it("does not treat a header/separator width mismatch as a table", () => {
     expect(parseAnswer("| a | b |\n|---|")).toEqual([{ kind: "paragraph", text: "| a | b |\n|---|" }]);
+  });
+
+  it("still detects numeric columns when the model bolds a value", () => {
+    const [table] = parseAnswer("| Category | Rate |\n|---|---|\n| **Clothing** | **4.84%** |\n| Airlines | 3.57% |");
+    expect(table).toMatchObject({ numeric: [false, true] });
+  });
+});
+
+describe("parseInline", () => {
+  it("splits bold spans out of text (answer seen in the real app)", () => {
+    expect(parseInline("**Clothing & Apparel** had the highest refund rate in 2025, at **4.84%**.")).toEqual([
+      { text: "Clothing & Apparel", bold: true },
+      { text: " had the highest refund rate in 2025, at ", bold: false },
+      { text: "4.84%", bold: true },
+      { text: ".", bold: false },
+    ]);
+  });
+
+  it("returns plain text unchanged as one segment", () => {
+    expect(parseInline("No formatting here.")).toEqual([{ text: "No formatting here.", bold: false }]);
+    expect(parseInline("")).toEqual([]);
+  });
+
+  it("leaves unmatched or spaced-out asterisks as text", () => {
+    expect(parseInline("a ** b")).toEqual([{ text: "a ** b", bold: false }]);
+    expect(parseInline("2 ** 3 ** 4")).toEqual([{ text: "2 ** 3 ** 4", bold: false }]);
+    expect(parseInline("****")).toEqual([{ text: "****", bold: false }]);
+  });
+
+  it("does not let a bold span cross a line break", () => {
+    expect(parseInline("**start\nend**")).toEqual([{ text: "**start\nend**", bold: false }]);
   });
 });

@@ -1,9 +1,21 @@
 "use client";
 
-import { parseAnswer, type AnswerBlock } from "@/lib/answer-blocks";
+import { Fragment } from "react";
+import { parseAnswer, parseInline, type AnswerBlock } from "@/lib/answer-blocks";
 import type { StepView, Turn } from "@/lib/turn-state";
 import { ResultChart } from "./ResultChart";
 import { ResultTable } from "./ResultTable";
+
+/** Answer text with `**bold**` spans rendered as <strong>; everything stays React text (no HTML). */
+function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {parseInline(text).map((segment, i) =>
+        segment.bold ? <strong key={i}>{segment.text}</strong> : <Fragment key={i}>{segment.text}</Fragment>,
+      )}
+    </>
+  );
+}
 
 function AnswerTable({ block }: { block: Extract<AnswerBlock, { kind: "table" }> }) {
   const numClass = (col: number) => (block.numeric[col] ? "num" : undefined);
@@ -14,7 +26,7 @@ function AnswerTable({ block }: { block: Extract<AnswerBlock, { kind: "table" }>
           <tr>
             {block.header.map((h, c) => (
               <th key={c} className={numClass(c)} scope="col">
-                {h}
+                <RichText text={h} />
               </th>
             ))}
           </tr>
@@ -24,7 +36,7 @@ function AnswerTable({ block }: { block: Extract<AnswerBlock, { kind: "table" }>
             <tr key={r}>
               {row.map((cell, c) => (
                 <td key={c} className={numClass(c)}>
-                  {cell}
+                  <RichText text={cell} />
                 </td>
               ))}
             </tr>
@@ -79,7 +91,13 @@ export function TurnCard({ turn }: { turn: Turn }) {
       {turn.answer && (
         <div className="answer">
           {parseAnswer(turn.answer).map((block, i) =>
-            block.kind === "paragraph" ? <p key={i}>{block.text}</p> : <AnswerTable key={i} block={block} />,
+            block.kind === "paragraph" ? (
+              <p key={i}>
+                <RichText text={block.text} />
+              </p>
+            ) : (
+              <AnswerTable key={i} block={block} />
+            ),
           )}
         </div>
       )}

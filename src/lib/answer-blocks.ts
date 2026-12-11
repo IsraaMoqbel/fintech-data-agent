@@ -1,17 +1,44 @@
 /**
- * Splits the model's final answer into paragraphs and markdown tables.
+ * Splits the model's final answer into paragraphs and markdown tables, and `**bold**` spans
+ * out of the text inside them.
  *
- * The system prompt asks for plain text, but models sometimes still write a GitHub-style table.
- * Rendering it as raw pipes looks broken, so tables are detected here and shown as real tables.
- * Everything else stays plain text (no HTML is ever produced from model output).
+ * The system prompt asks for plain text, but models sometimes still write a GitHub-style table
+ * or bold a key figure. Rendering those as raw pipes and asterisks looks broken, so they are
+ * detected here and shown properly. This only produces data; the UI renders it as React text,
+ * so no HTML is ever produced from model output.
  */
 
 export type AnswerBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "table"; header: string[]; rows: string[][]; numeric: boolean[] };
 
+export interface InlineSegment {
+  text: string;
+  bold: boolean;
+}
+
 const SEPARATOR_CELL = /^:?-{3,}:?$/;
 const NUMERIC_CELL = /^[-+]?[$€£₺]?\s?[-+]?\d[\d,]*(\.\d+)?\s?%?$/;
+// `**text**` on one line, with no space just inside the markers (so `2 ** 3 ** 4` stays as is).
+const BOLD = /\*\*(?=\S)([^\n]*?\S)\*\*/g;
+
+/** Split `**bold**` spans out of a piece of answer text. Unmatched asterisks stay as text. */
+export function parseInline(text: string): InlineSegment[] {
+  const segments: InlineSegment[] = [];
+  let last = 0;
+  for (const match of text.matchAll(BOLD)) {
+    if (match.index > last) segments.push({ text: text.slice(last, match.index), bold: false });
+    segments.push({ text: match[1] as string, bold: true });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) segments.push({ text: text.slice(last), bold: false });
+  return segments;
+}
+
+const plainText = (text: string) =>
+  parseInline(text)
+    .map((s) => s.text)
+    .join("");
 
 function splitCells(line: string): string[] {
   let s = line.trim();
@@ -66,7 +93,7 @@ export function parseAnswer(text: string): AnswerBlock[] {
           const align = separator[col] as string;
           if (align.endsWith(":") && !align.startsWith(":")) return true;
           const values = rows.map((r) => r[col] as string).filter((v) => v !== "");
-          return values.length > 0 && values.every((v) => NUMERIC_CELL.test(v));
+          return values.length > 0 && values.every((v) => NUMERIC_CELL.test(plainText(v)));
         });
         blocks.push({ kind: "table", header, rows, numeric });
         continue;
