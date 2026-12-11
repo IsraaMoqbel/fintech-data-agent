@@ -175,7 +175,15 @@ Cases cover relative dates ("last quarter"), FX conversion, the revenue definiti
 ordering. The script prints PASS/FAIL per case, the pass rate, average steps and token usage, and writes details to
 `evals/results/latest.json`. `--min-pass-rate` makes it usable as a CI gate.
 
-Latest run: _not yet recorded_. Run `npm run eval` and paste the summary line here.
+Latest run (2026-12-11, `claude-sonnet-5-5`, `--concurrency 3`):
+
+```text
+Pass rate: 12/15 (80.0%)  avg steps: 3.5  total tokens: 81,526
+```
+
+All three failures have the same cause: asked for the single top item, the agent returned a ranked list
+(`highest-refund-rate-category-2025` 5 rows, `busiest-month-2025` 3 rows, `biggest-spender-2025-usd` 5 rows;
+1 expected each).
 
 ## Project structure
 
