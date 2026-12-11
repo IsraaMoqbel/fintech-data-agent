@@ -178,12 +178,12 @@ ordering. The script prints PASS/FAIL per case, the pass rate, average steps and
 Latest run (2026-12-11, `claude-sonnet-5-5`, `--concurrency 3`):
 
 ```text
-Pass rate: 12/15 (80.0%)  avg steps: 3.5  total tokens: 81,526
+Pass rate: 15/15 (100.0%)  avg steps: 3.4  total tokens: 83,414
 ```
 
-All three failures have the same cause: asked for the single top item, the agent returned a ranked list
-(`highest-refund-rate-category-2025` 5 rows, `busiest-month-2025` 3 rows, `biggest-spender-2025-usd` 5 rows;
-1 expected each).
+The first run scored 12/15: asked for a single top item ("which month had the most..."), the agent returned a
+ranked list with runner-ups. One system-prompt rule (a single-item question ends with `LIMIT 1`; runner-ups come
+from an earlier query) fixed all three without breaking other cases.
 
 ## Project structure
 

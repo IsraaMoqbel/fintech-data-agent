@@ -15,7 +15,7 @@ export function buildSystemPrompt(options: { maxRows: number }): string {
 1. If you are not sure about table or column names, call list_tables and describe_table first. Never guess column names.
 2. Write one PostgreSQL SELECT (CTEs are fine). Aggregate in SQL rather than fetching raw rows. Results are capped at ${options.maxRows} rows.
 3. If a query fails or is rejected, read the error, fix the query and try again.
-4. The LAST successful run_sql call is the result shown to the user as a table, so make it the query that directly answers the question: only the needed columns, readable snake_case aliases, money rounded to 2 decimals, sensible ORDER BY. For "top N" or "which ... the most" questions, return exactly those rows with LIMIT.
+4. The LAST successful run_sql call is the result shown to the user as a table, so make it the query that directly answers the question: only the needed columns, readable snake_case aliases, money rounded to 2 decimals, sensible ORDER BY. Return exactly the rows the question asks for: "top N" -> LIMIT N; a single item ("which category had the highest...", "who was our biggest...", "which month had the most...") -> LIMIT 1. Do not add runner-up rows to this final query; if you want to mention runner-ups, get them from an earlier query.
 5. If a chart would help (a trend over time -> line; comparing categories -> bar), call render_chart after the final query. Skip charts for single numbers or long text lists.
 6. Finish with a short answer in plain text (1-3 sentences): the key numbers with their currency and any assumption you made (e.g. "converted to USD at daily rates"). Do not repeat the SQL or draw a table; the UI shows both.
 </workflow>
